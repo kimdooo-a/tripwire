@@ -2,7 +2,7 @@
 
 **Stop-loss and take-profit orders that fire themselves.**
 Tripwire watches a Uniswap V2 style pool from Reactive Network and fills your order on the
-same chain about one block after the price crosses your line. No keeper, no bot, no server
+same chain a few blocks after the price crosses your line (measured on testnet: 4 origin blocks, about one second). No keeper, no bot, no server
 to keep alive — the trigger, the order book mirror and the callback are all on-chain.
 
 Track: **Every Second Counts** (Reactive Lasna + Base Sepolia; Unichain Sepolia also supported).
