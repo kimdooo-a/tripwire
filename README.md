@@ -150,28 +150,32 @@ prints three timestamps per fill: origin `Sync` block → Lasna reaction → ori
 
 | Contract | Network | Address |
 |---|---|---|
-| TripwireReactive | Reactive Lasna (5318007) | _to be filled after deployment_ |
-| TripwireVault | Base Sepolia (84532) | _to be filled after deployment_ |
-| MiniPair (tWETH/tUSD) | Base Sepolia (84532) | _to be filled after deployment_ |
-| tWETH | Base Sepolia (84532) | _to be filled after deployment_ |
-| tUSD | Base Sepolia (84532) | _to be filled after deployment_ |
+| TripwireReactive | Reactive Lasna (5318007) | `0x2732D2078c3fE1CC3f665Ff6Bd5cb7e30589F929` |
+| TripwireVault | Base Sepolia (84532) | [`0x872179D8B88E51450D3B25Adc48F12d2Bd38A032`](https://sepolia.basescan.org/address/0x872179D8B88E51450D3B25Adc48F12d2Bd38A032) |
+| MiniPair (tWETH/tUSD) | Base Sepolia (84532) | [`0xfcFdB9241BCE953c0890654a04ba0feD9D6d8c44`](https://sepolia.basescan.org/address/0xfcFdB9241BCE953c0890654a04ba0feD9D6d8c44) |
+| tWETH | Base Sepolia (84532) | [`0x1F5E80138C092228e017ddCDDc2fb9D900CD87BB`](https://sepolia.basescan.org/address/0x1F5E80138C092228e017ddCDDc2fb9D900CD87BB) |
+| tUSD | Base Sepolia (84532) | [`0xC28fceAa8B23ecF4Ae421E28401836e6B4735af5`](https://sepolia.basescan.org/address/0xC28fceAa8B23ecF4Ae421E28401836e6B4735af5) |
 
 ### Full loop transactions
 
-| Step | Network | Tx hash |
-|---|---|---|
-| Order placed (stop-loss) | Base Sepolia | _tbd_ |
-| Order mirrored (`react` on `OrderPlaced`) | Lasna | _tbd_ |
-| Price crash (`Sync` that crossed the trigger) | Base Sepolia | _tbd_ |
-| Trigger fired (`react` → `requestCallbackV_1_0`) | Lasna | _tbd_ |
-| Callback filled the order (`execute`) | Base Sepolia | _tbd_ |
-| Mirror closed (`react` on `OrderExecuted`) | Lasna | _tbd_ |
+| Step | Network | Stop-loss (order #1) | Take-profit (order #2) |
+|---|---|---|---|
+| Order placed (`placeOrder`) | Base Sepolia | [`0x5a796923…de2b3c`](https://sepolia.basescan.org/tx/0x5a796923ba77441b0d9d478695505e838d1e7e76eaf8f7f8d7fe18b4c8de2b3c) | [`0x6100965f…79ea9d`](https://sepolia.basescan.org/tx/0x6100965fcbd595c5867720e3eebd3e3603b4cdc852c2471a8d77d08d9479ea9d) |
+| Order mirrored (`react` on `OrderPlaced`) | Lasna | [`0xb00538a7…a23b9d`](https://lasna.reactscan.net/tx/0xb00538a769725f1007172857f62a5bca8b2e3b0598f1cf75d080d5c8c3a23b9d) | [`0xe7261710…9f55df`](https://lasna.reactscan.net/tx/0xe7261710bec5c32623f95603c9feece0e3839d0cf66d0080ea264876ec9f55df) |
+| Price move (`Sync` that crossed the trigger) | Base Sepolia | [`0x9508213f…4513ff`](https://sepolia.basescan.org/tx/0x9508213fb9dc245713317589cf1817e5816ba4d197a2e30cdbfc8a6dd24513ff) (crash) | [`0xf1589eb5…1401cb`](https://sepolia.basescan.org/tx/0xf1589eb5b77850ed69eb69e2180b4ab36361c88662d341b65239f0fbd51401cb) (pump) |
+| Trigger fired (`react` → `requestCallbackV_1_0`) | Lasna | [`0xf1de0952…47d8d9`](https://lasna.reactscan.net/tx/0xf1de0952194df8a84f9bda76de4e77406e2b392c7a7aa699dccb523afe47d8d9) | [`0x18922002…e135ad`](https://lasna.reactscan.net/tx/0x1892200258d4aa1ce3c8b6ed5e0d772fb7c768f7036cc64c1985129ae4e135ad) |
+| Callback filled the order (`execute` → `OrderExecuted`) | Base Sepolia | [`0xac2cb096…38b3a6`](https://sepolia.basescan.org/tx/0xac2cb096110f32ba2f06029124eed2dd25e43e5d2632e2f7808eacad1f38b3a6) | [`0x53f7f935…285327`](https://sepolia.basescan.org/tx/0x53f7f935007fc8e2cc09e90451d480322e5ea60b1fd5908cdf0c91676c285327) |
+| Mirror closed (`react` on `OrderExecuted`) | Lasna | [`0xe50dc361…ab22e3`](https://lasna.reactscan.net/tx/0xe50dc3618c15bedf3818d7a5e8ecbd1f80a737bb4df62d3d8c9e27e953ab22e3) | [`0x764cebc0…c2dc43`](https://lasna.reactscan.net/tx/0x764cebc0cc50aad90650afa166586de2e10363474fa19e394e8793dd0ac2dc43) |
 
 ### Measured latency
 
-| Order | Origin → Lasna (s) | Lasna → callback (s) | Full loop (s) | Full loop (origin blocks) |
-|---|---|---|---|---|
-| _tbd_ | | | | |
+| Order | Crossing `Sync` block | Fill block | Full loop (origin blocks) | Full loop (block timestamps) | Fill price | Out |
+|---|---|---|---|---|---|---|
+| #1 stop-loss (sell tWETH below 2,500) | 67631263 | 67631267 | +4 | ≈ 1 s | 2,392.35 | 2,364.13 tUSD |
+| #2 take-profit (sell tWETH above 3,500) | 67631358 | 67631362 | +4 | ≈ 1 s | 3,750.12 | 3,697.68 tUSD |
+
+Measured on 2026-12-05 with `node script/measure-latency.mjs` (raw output in the submission). Block timestamps are whole
+seconds and the two chains' clocks are independent, so the block delta on the origin chain is the exact figure.
 
 ## Limits and next steps
 

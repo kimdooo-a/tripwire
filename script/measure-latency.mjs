@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 
 const ORIGIN_RPC = process.env.ORIGIN_RPC ?? "https://sepolia.base.org";
 const LASNA_RPC = process.env.LASNA_RPC ?? "https://lasna-rpc.rnk.dev/";
-const CHUNK = BigInt(process.env.LOG_CHUNK ?? 2000);
+const CHUNK = BigInt(process.env.LOG_CHUNK ?? 190); // 공개 RPC eth_getLogs 범위 제한(200) 대응
 
 // cast sig-event "OrderExecuted(uint256,address,uint256,uint256,uint256,uint256,uint256,uint256)"
 const ORDER_EXECUTED = "0xb06f06ed255b24be7d8d31546734b51e5f3d62ba154cb76b29dbfa41219d3cfd";
